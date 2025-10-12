@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's public profile information.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the user's profile picture."
+        }
+      },
+      "required": ["displayName"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Represents a group in the social network.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the group."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the group."
+        },
+        "adminId": {
+          "type": "string",
+          "description": "The UID of the user who administers the group."
+        },
+        "communityGuidelines": {
+          "type": "string",
+          "description": "The community guidelines for the group."
+        },
+        "joinQuestions": {
+          "type": "array",
+          "description": "Up to 3 questions a user must answer to join the group.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3
+        },
+        "joinQuestionGuidelines": {
+          "type": "string",
+          "description": "Guidelines for the AI to evaluate the answers to the join questions."
+        }
+      },
+      "required": ["name", "description", "adminId", "communityGuidelines"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Represents a post within a group.",
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "The text content of the post."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "The UID of the post's author."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the post was created."
+        },
+        "likeCount": {
+          "type": "number",
+          "description": "The number of likes the post has received."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "An optional image URL for the post."
+        }
+      },
+      "required": ["content", "authorId", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["anonymous"]
+  },
+  "firestore": {
+    "/groups/{groupId}": {
+      "schema": {
+        "$ref": "#/entities/Group"
+      },
+      "description": "Stores information about each group."
+    },
+    "/groups/{groupId}/posts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/Post"
+      },
+      "description": "Stores posts within a specific group."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores public profiles for users."
+    }
+  }
+}

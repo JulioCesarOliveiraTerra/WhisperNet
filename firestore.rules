@@ -1,0 +1,71 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isStringAndWithin(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    match /users/{userId} {
+      allow read;
+      allow create: if isOwner(userId)
+                    && isStringAndWithin(request.resource.data.displayName, 3, 20);
+      allow update: if isOwner(userId)
+                     && isStringAndWithin(request.resource.data.displayName, 3, 20);
+    }
+
+    match /groups/{groupId} {
+      allow read;
+      // Only authenticated users can create groups
+      allow create: if request.auth != null
+                    // Validate group name
+                    && isStringAndWithin(request.resource.data.name, 3, 50)
+                    // Validate group description
+                    && isStringAndWithin(request.resource.data.description, 10, 200)
+                    // Validate community guidelines
+                    && isStringAndWithin(request.resource.data.communityGuidelines, 10, 1000)
+                    // Ensure adminId is the user's own UID
+                    && request.resource.data.adminId == request.auth.uid
+                    // Validate join questions if they exist
+                    && (!('joinQuestions' in request.resource.data) || (
+                          request.resource.data.joinQuestions is list
+                          && request.resource.data.joinQuestions.size() <= 3
+                          && request.resource.data.joinQuestions.size() > 0
+                          && request.resource.data.joinQuestions.every(q, q is string && q.size() > 0)
+                          && 'joinQuestionGuidelines' in request.resource.data
+                          && isStringAndWithin(request.resource.data.joinQuestionGuidelines, 10, 1000)
+                        ));
+
+      allow update: if request.auth != null
+                    // Only the admin can update the group
+                    && resource.data.adminId == request.auth.uid;
+    }
+
+    match /groups/{groupId}/posts/{postId} {
+      allow read;
+      // Only authenticated users can create posts
+      allow create: if request.auth != null
+                    && exists(/databases/$(database)/documents/groups/$(groupId))
+                    // Validate post content
+                    && isStringAndWithin(request.resource.data.content, 1, 1000)
+                    // Ensure authorId is the user's own UID
+                    && request.resource.data.authorId == request.auth.uid;
+
+      allow update: if request.auth != null
+                    // Anyone can update likes
+                    && 'likeCount' in request.resource.data
+                    // But only the author can update the content
+                    && (!('content' in request.resource.data) || resource.data.authorId == request.auth.uid);
+
+      allow delete: if request.auth != null
+                    // The post author or the group admin can delete the post
+                    && (resource.data.authorId == request.auth.uid || get(/databases/$(database)/documents/groups/$(groupId)).data.adminId == request.auth.uid);
+    }
+  }
+}
