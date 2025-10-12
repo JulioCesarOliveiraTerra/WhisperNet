@@ -46,7 +46,7 @@ export default function GroupPage({ params }: { params: { groupId: string } }) {
     notFound();
   }
 
-  const handleAddPost = (data: { content: string; expiresIn: string }) => {
+  const handleAddPost = (data: { content: string; expiresIn: string; imageUrl?: string }) => {
     addPostToData(group.id, data);
     setPosts(getPostsByGroupId(group.id));
   };

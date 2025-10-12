@@ -4,11 +4,11 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import type { Post } from "@/lib/types";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { generateColor } from "@/lib/utils";
-import { getGroupById } from "@/lib/data";
 import { Heart, Timer } from "lucide-react";
 import { Button } from "../ui/button";
 import { useState, useEffect } from "react";
 import { formatDistanceToNow, parseISO } from 'date-fns';
+import Image from "next/image";
 
 interface PostCardProps {
   post: Post;
@@ -32,6 +32,11 @@ export function PostCard({ post, onLike }: PostCardProps) {
 
   return (
     <Card className="overflow-hidden">
+      {post.imageUrl && (
+        <div className="w-full aspect-video relative">
+            <Image src={post.imageUrl} alt="Post image" layout="fill" objectFit="cover" />
+        </div>
+      )}
       <CardContent className="p-4">
         <div className="flex items-start gap-4">
           <Avatar className="w-8 h-8 border-2" style={{ borderColor: authorColor }}>

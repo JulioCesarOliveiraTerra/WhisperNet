@@ -79,7 +79,7 @@ export const mockGroups: Group[] = [
 let mockPosts: Post[] = [
     { id: 'post-1', content: 'I heard they are planning layoffs in Q3. My manager was in a "secret" meeting all day.', groupId: 'group-1', authorId: 'user-1', createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), likeCount: 15 },
     { id: 'post-2', content: 'Someone in the library\'s 3rd floor was crying over a failed exam. If you\'re reading this, it gets better!', groupId: 'group-2', authorId: 'user-2', createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), likeCount: 128 },
-    { id: 'post-3', content: 'Saw director X and actress Y having a very heated argument at a cafe in Silverlake. Looked intense.', groupId: 'group-3', authorId: 'user-1', createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), likeCount: 256 },
+    { id: 'post-3', content: 'Saw director X and actress Y having a very heated argument at a cafe in Silverlake. Looked intense.', groupId: 'group-3', authorId: 'user-1', createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), likeCount: 256, imageUrl: 'https://picsum.photos/seed/post3/400/300' },
     { id: 'post-4', content: 'Did anyone else see the weird lights in the sky last night? Around 2 AM. Wasn\'t a plane.', groupId: 'group-5', authorId: 'user-2', createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), likeCount: 78 },
     { id: 'post-5', content: 'The new feature for Project Chimera is a total rewrite. They are not telling the marketing team.', groupId: 'group-6', authorId: 'user-1', createdAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), likeCount: 512, expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString() },
     { id: 'post-6', content: 'My neighbor in 3B gets a different food delivery every single night but I never see him. What\'s he eating?!', groupId: 'group-4', authorId: 'user-2', createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), likeCount: 5 },
@@ -102,7 +102,7 @@ export function getPostsByGroupId(groupId: string): Post[] {
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
-export function addPost(groupId: string, data: { content: string, expiresIn: string }) {
+export function addPost(groupId: string, data: { content: string, expiresIn: string, imageUrl?: string }) {
     const now = new Date();
     let expiresAt: Date | undefined = undefined;
 
@@ -126,6 +126,7 @@ export function addPost(groupId: string, data: { content: string, expiresIn: str
         groupId: groupId,
         likeCount: 0,
         expiresAt: expiresAt?.toISOString(),
+        imageUrl: data.imageUrl,
     };
     mockPosts.unshift(newPost);
 }

@@ -12,6 +12,7 @@ export type Post = {
   groupId: string;
   likeCount?: number;
   expiresAt?: string; // ISO String
+  imageUrl?: string;
 };
 
 export type Group = {
