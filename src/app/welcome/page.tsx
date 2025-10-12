@@ -21,8 +21,11 @@ import { Logo } from '@/components/logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useApp } from '@/components/app-provider';
+import { Sparkles, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { suggestIdentityAction } from '@/app/actions';
 
-const avatars = [
+const initialAvatars = [
   'https://picsum.photos/seed/avatar1/100/100',
   'https://picsum.photos/seed/avatar2/100/100',
   'https://picsum.photos/seed/avatar3/100/100',
@@ -38,6 +41,15 @@ const formSchema = z.object({
 export default function WelcomePage() {
   const router = useRouter();
   const { setUser } = useApp();
+  const [avatars, setAvatars] = useState(initialAvatars);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [browserLanguage, setBrowserLanguage] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && navigator.language) {
+      setBrowserLanguage(navigator.language);
+    }
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,6 +57,22 @@ export default function WelcomePage() {
       name: '',
     },
   });
+
+  const handleSuggestIdentity = async () => {
+    setIsSuggesting(true);
+    const result = await suggestIdentityAction({ language: browserLanguage });
+    if (result.success) {
+      const { username, avatarDataUri } = result.data;
+      form.setValue('name', username);
+      if (!avatars.includes(avatarDataUri)) {
+        setAvatars(prev => [avatarDataUri, ...prev]);
+      }
+      form.setValue('avatarUrl', avatarDataUri);
+    } else {
+      console.error(result.error);
+    }
+    setIsSuggesting(false);
+  };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const temporaryUser = {
@@ -76,9 +104,25 @@ export default function WelcomePage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Temporary Username</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., ShadowBlinker" {...field} />
-                      </FormControl>
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input placeholder="e.g., ShadowBlinker" {...field} />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={handleSuggestIdentity}
+                          disabled={isSuggesting}
+                          className="px-3"
+                          title="Suggest with AI"
+                        >
+                          {isSuggesting ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Sparkles className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -92,7 +136,7 @@ export default function WelcomePage() {
                       <FormControl>
                         <RadioGroup
                           onValueChange={field.onChange}
-                          defaultValue={field.value}
+                          value={field.value}
                           className="flex flex-wrap gap-4"
                         >
                           {avatars.map((avatarSrc, index) => (
