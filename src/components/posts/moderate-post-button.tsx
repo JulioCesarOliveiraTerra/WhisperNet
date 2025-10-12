@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Shield } from 'lucide-react';
+import { Shield, FilePenLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -12,7 +12,7 @@ import {
   DialogDescription,
   DialogClose,
 } from '@/components/ui/dialog';
-import { moderatePostAction } from '@/app/actions';
+import { moderateContentAction } from '@/app/actions';
 import { Post } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
@@ -26,7 +26,7 @@ interface ModeratePostButtonProps {
 export function ModeratePostButton({ post, communityGuidelines }: ModeratePostButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<{ isFlagged: boolean; reason: string } | null>(null);
+  const [result, setResult] = useState<{ isFlagged: boolean; reason: string; modifiedContent?: string; } | null>(null);
   const { toast } = useToast();
 
   const handleModeration = async () => {
@@ -79,7 +79,7 @@ export function ModeratePostButton({ post, communityGuidelines }: ModeratePostBu
           </DialogDescription>
         </DialogHeader>
         <div className="my-4 p-4 border rounded-md bg-muted/50">
-            <p className="text-sm text-muted-foreground">Post Content:</p>
+            <p className="text-sm text-muted-foreground">Original Post:</p>
             <p className="italic">"{post.content}"</p>
         </div>
         {!result && (
@@ -110,6 +110,12 @@ export function ModeratePostButton({ post, communityGuidelines }: ModeratePostBu
                         The AI did not find any violations of the community guidelines.
                     </AlertDescription>
                 </Alert>
+            )}
+            {result.modifiedContent && (
+                 <div className="my-4 p-4 border rounded-md bg-green-100 dark:bg-green-900/50">
+                    <p className="text-sm flex items-center gap-2 font-semibold text-green-800 dark:text-green-300"><FilePenLine className="h-4 w-4" /> Suggested Revision:</p>
+                    <p className="italic mt-2">"{result.modifiedContent}"</p>
+                </div>
             )}
             </div>
         )}
