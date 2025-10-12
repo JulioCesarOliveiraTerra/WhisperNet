@@ -17,7 +17,8 @@ export const mockGroups: Group[] = [
     postCount: 543,
     avatarUrl: getPlaceholderImage('group-1')?.imageUrl || '',
     dataAiHint: getPlaceholderImage('group-1')?.imageHint,
-    communityGuidelines: '1. No real names. 2. No direct threats. 3. Keep it juicy.'
+    communityGuidelines: '1. No real names. 2. No direct threats. 3. Keep it juicy.',
+    location: { city: 'San Francisco', state: 'CA' },
   },
   {
     id: 'group-2',
@@ -28,7 +29,8 @@ export const mockGroups: Group[] = [
     postCount: 12034,
     avatarUrl: getPlaceholderImage('group-2')?.imageUrl || '',
     dataAiHint: getPlaceholderImage('group-2')?.imageHint,
-    communityGuidelines: '1. Be respectful of privacy, don\'t dox. 2. No academic dishonesty posts. 3. Support each other.'
+    communityGuidelines: '1. Be respectful of privacy, don\'t dox. 2. No academic dishonesty posts. 3. Support each other.',
+    location: { city: 'Berkeley', state: 'CA' },
   },
   {
     id: 'group-3',
@@ -39,7 +41,8 @@ export const mockGroups: Group[] = [
     postCount: 34890,
     avatarUrl: getPlaceholderImage('group-3')?.imageUrl || '',
     dataAiHint: getPlaceholderImage('group-3')?.imageHint,
-    communityGuidelines: '1. Unverified information should be marked as rumor. 2. No paparazzi photos. 3. Respect celebrity privacy where it crosses the line.'
+    communityGuidelines: '1. Unverified information should be marked as rumor. 2. No paparazzi photos. 3. Respect celebrity privacy where it crosses the line.',
+    location: { city: 'Los Angeles', state: 'CA' },
   },
   {
     id: 'group-4',
@@ -50,7 +53,8 @@ export const mockGroups: Group[] = [
     postCount: 210,
     avatarUrl: getPlaceholderImage('group-4')?.imageUrl || '',
     dataAiHint: getPlaceholderImage('group-4')?.imageHint,
-    communityGuidelines: '1. No addresses or identifying information. 2. Focus on light-hearted observations. 3. Be a good neighbor, even anonymously.'
+    communityGuidelines: '1. No addresses or identifying information. 2. Focus on light-hearted observations. 3. Be a good neighbor, even anonymously.',
+    location: { city: 'San Francisco', state: 'CA' },
   },
   {
     id: 'group-5',
@@ -61,7 +65,8 @@ export const mockGroups: Group[] = [
     postCount: 7652,
     avatarUrl: getPlaceholderImage('group-5')?.imageUrl || '',
     dataAiHint: getPlaceholderImage('group-5')?.imageHint,
-    communityGuidelines: '1. Healthy skepticism is encouraged. 2. No hate speech. 3. Provide sources if you can.'
+    communityGuidelines: '1. Healthy skepticism is encouraged. 2. No hate speech. 3. Provide sources if you can.',
+    location: { city: 'Roswell', state: 'NM' },
   },
   {
     id: 'group-6',
@@ -72,7 +77,8 @@ export const mockGroups: Group[] = [
     postCount: 67890,
     avatarUrl: getPlaceholderImage('group-6')?.imageUrl || '',
     dataAiHint: getPlaceholderImage('group-6')?.imageHint,
-    communityGuidelines: '1. Protect your sources. 2. No posting of proprietary code. 3. Speculation is fine, but label it as such.'
+    communityGuidelines: '1. Protect your sources. 2. No posting of proprietary code. 3. Speculation is fine, but label it as such.',
+    location: { city: 'San Francisco', state: 'CA' },
   },
 ];
 

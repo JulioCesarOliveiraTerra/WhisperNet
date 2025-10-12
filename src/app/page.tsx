@@ -12,6 +12,7 @@ import { useApp } from "@/components/app-provider";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [location, setLocation] = useState<{ city: string; state: string } | null>(null);
   const { user } = useApp();
   const router = useRouter();
 
@@ -21,6 +22,24 @@ export default function Home() {
     }
   }, [user, router]);
   
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          // In a real app, you would use a reverse geocoding service here.
+          // For this demo, we'll simulate it with a mock location.
+          // This simulates getting a location like "San Francisco, CA"
+          // Let's pretend the user is in the same location as our first group.
+          setLocation({ city: 'San Francisco', state: 'CA' }); 
+        },
+        (error) => {
+          console.error("Error getting location: ", error);
+          // Handle case where user denies location access
+        }
+      );
+    }
+  }, []);
+
   if (!user) {
       return null;
   }
@@ -46,7 +65,7 @@ export default function Home() {
             </Button>
           </Link>
         </div>
-        <GroupList searchQuery={searchQuery} />
+        <GroupList searchQuery={searchQuery} userLocation={location} />
       </div>
     </div>
   );

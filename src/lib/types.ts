@@ -25,4 +25,8 @@ export type Group = {
   avatarUrl: string;
   dataAiHint?: string;
   communityGuidelines: string;
+  location?: {
+    city: string;
+    state: string;
+  };
 };
