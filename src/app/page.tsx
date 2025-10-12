@@ -10,9 +10,11 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/app-provider";
 
+const locations = ['San Francisco', 'Los Angeles', 'Berkeley', 'Roswell'];
+
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [location, setLocation] = useState<{ city: string; state: string } | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const { user } = useApp();
   const router = useRouter();
 
@@ -21,24 +23,6 @@ export default function Home() {
       router.replace('/welcome');
     }
   }, [user, router]);
-  
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          // In a real app, you would use a reverse geocoding service here.
-          // For this demo, we'll simulate it with a mock location.
-          // This simulates getting a location like "San Francisco, CA"
-          // Let's pretend the user is in the same location as our first group.
-          setLocation({ city: 'San Francisco', state: 'CA' }); 
-        },
-        (error) => {
-          console.error("Error getting location: ", error);
-          // Handle case where user denies location access
-        }
-      );
-    }
-  }, []);
 
   if (!user) {
       return null;
@@ -48,7 +32,7 @@ export default function Home() {
     <div className="flex flex-col h-full">
       <PageHeader title="Discover Groups" />
       <div className="p-4 sm:p-6 flex-1">
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
@@ -65,7 +49,27 @@ export default function Home() {
             </Button>
           </Link>
         </div>
-        <GroupList searchQuery={searchQuery} userLocation={location} />
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+            <p className="text-sm font-medium text-muted-foreground">Filter by location:</p>
+            <Button 
+                variant={!selectedLocation ? 'secondary': 'outline'}
+                size="sm"
+                onClick={() => setSelectedLocation(null)}
+            >
+                All
+            </Button>
+            {locations.map(loc => (
+                 <Button 
+                    key={loc}
+                    variant={selectedLocation === loc ? 'secondary': 'outline'}
+                    size="sm"
+                    onClick={() => setSelectedLocation(loc)}
+                >
+                    {loc}
+                </Button>
+            ))}
+        </div>
+        <GroupList searchQuery={searchQuery} locationFilter={selectedLocation} />
       </div>
     </div>
   );

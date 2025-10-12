@@ -6,11 +6,11 @@ import type { Group } from '@/lib/types';
 
 interface GroupListProps {
   searchQuery?: string;
-  userLocation?: { city: string; state: string } | null;
+  locationFilter?: string | null;
 }
 
-export function GroupList({ searchQuery = '', userLocation }: GroupListProps) {
-  const filteredAndSortedGroups = useMemo(() => {
+export function GroupList({ searchQuery = '', locationFilter }: GroupListProps) {
+  const filteredGroups = useMemo(() => {
     let groups = mockGroups;
 
     if (searchQuery) {
@@ -18,35 +18,26 @@ export function GroupList({ searchQuery = '', userLocation }: GroupListProps) {
         group.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
-
-    if (userLocation) {
-      const localGroups: Group[] = [];
-      const otherGroups: Group[] = [];
-      groups.forEach(group => {
-        if (group.location?.city === userLocation.city && group.location?.state === userLocation.state) {
-          localGroups.push(group);
-        } else {
-          otherGroups.push(group);
-        }
-      });
-      return [...localGroups, ...otherGroups];
+    
+    if (locationFilter) {
+      groups = groups.filter(group => group.location?.city === locationFilter);
     }
 
     return groups;
-  }, [searchQuery, userLocation]);
+  }, [searchQuery, locationFilter]);
 
-  if (filteredAndSortedGroups.length === 0) {
+  if (filteredGroups.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
         <p>No groups found.</p>
-        <p className="text-sm">Try adjusting your search.</p>
+        <p className="text-sm">Try adjusting your search or filter.</p>
       </div>
     );
   }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {filteredAndSortedGroups.map((group) => (
+      {filteredGroups.map((group) => (
         <GroupCard key={group.id} group={group} />
       ))}
     </div>
