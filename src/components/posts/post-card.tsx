@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import type { Post } from "@/lib/types";
-import { Avatar, AvatarFallback } from "../ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { generateColor } from "@/lib/utils";
 import { Heart, Timer } from "lucide-react";
 import { Button } from "../ui/button";
@@ -34,7 +34,7 @@ export function PostCard({ post, onLike }: PostCardProps) {
     <Card className="overflow-hidden">
       {post.imageUrl && (
         <div className="w-full aspect-video relative">
-            <Image src={post.imageUrl} alt="Post image" layout="fill" objectFit="cover" />
+            <Image src={post.imageUrl} alt="Post image" fill objectFit="cover" />
         </div>
       )}
       <CardContent className="p-4">

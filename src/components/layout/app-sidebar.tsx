@@ -20,10 +20,12 @@ import { UserNav } from './user-nav';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { useEffect, useState } from 'react';
 import type { Group } from '@/lib/types';
+import { useApp } from '../app-provider';
 
 export function AppSidebar() {
   const pathname = usePathname();
   const [myGroups, setMyGroups] = useState<Group[]>([]);
+  const { user } = useApp();
 
   useEffect(() => {
     const visitedGroups = JSON.parse(localStorage.getItem('visitedGroups') || '{}');
@@ -34,6 +36,10 @@ export function AppSidebar() {
     if (path === '/') return pathname === path;
     return pathname.startsWith(path);
   };
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <Sidebar>
@@ -84,9 +90,9 @@ export function AppSidebar() {
       <SidebarFooter>
         <div className="flex items-center gap-3 p-2">
             <UserNav />
-            <div className="hidden group-data-[state=expanded]:sm:inline">
-                <p className="text-sm font-medium">anon_user</p>
-                <p className="text-xs text-muted-foreground">user@example.com</p>
+            <div className="hidden group-data-[state=expanded]:sm:inline overflow-hidden">
+                <p className="text-sm font-medium truncate">{user.name}</p>
+                <p className="text-xs text-muted-foreground truncate">{user.name.toLowerCase().replace(/\s/g, '_')}@temp.net</p>
             </div>
         </div>
       </SidebarFooter>

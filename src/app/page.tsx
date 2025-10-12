@@ -6,10 +6,24 @@ import { PlusCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { GroupList } from "@/components/groups/group-list";
 import { PageHeader } from "@/components/page-header";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useApp } from "@/components/app-provider";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
+  const { user } = useApp();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!user) {
+      router.replace('/welcome');
+    }
+  }, [user, router]);
+  
+  if (!user) {
+      return null;
+  }
 
   return (
     <div className="flex flex-col h-full">
