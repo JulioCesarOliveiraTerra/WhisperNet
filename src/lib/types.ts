@@ -8,8 +8,10 @@ export type Post = {
   id: string;
   content: string;
   authorId: string; // Will be anonymized on the frontend
-  createdAt: string;
+  createdAt: string; // ISO String
   groupId: string;
+  likeCount?: number;
+  expiresAt?: string; // ISO String
 };
 
 export type Group = {

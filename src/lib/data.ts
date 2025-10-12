@@ -1,5 +1,6 @@
 import { Group, Post, User } from './types';
 import { getPlaceholderImage } from './placeholder-images';
+import { add } from 'date-fns';
 
 export const mockUsers: User[] = [
   { id: 'user-1', name: 'User One', avatarUrl: 'https://picsum.photos/seed/u1/100/100' },
@@ -75,20 +76,63 @@ export const mockGroups: Group[] = [
   },
 ];
 
-export const mockPosts: Post[] = [
-  { id: 'post-1', content: 'I heard they are planning layoffs in Q3. My manager was in a "secret" meeting all day.', groupId: 'group-1', authorId: 'user-1', createdAt: '2 hours ago' },
-  { id: 'post-2', content: 'Someone in the library\'s 3rd floor was crying over a failed exam. If you\'re reading this, it gets better!', groupId: 'group-2', authorId: 'user-2', createdAt: '5 hours ago' },
-  { id: 'post-3', content: 'Saw director X and actress Y having a very heated argument at a cafe in Silverlake. Looked intense.', groupId: 'group-3', authorId: 'user-1', createdAt: '1 day ago' },
-  { id: 'post-4', content: 'Did anyone else see the weird lights in the sky last night? Around 2 AM. Wasn\'t a plane.', groupId: 'group-5', authorId: 'user-2', createdAt: '3 days ago' },
-  { id: 'post-5', content: 'The new feature for Project Chimera is a total rewrite. They are not telling the marketing team.', groupId: 'group-6', authorId: 'user-1', createdAt: '8 hours ago' },
-  { id: 'post-6', content: 'My neighbor in 3B gets a different food delivery every single night but I never see him. What\'s he eating?!', groupId: 'group-4', authorId: 'user-2', createdAt: '1 hour ago' },
-  { id: 'post-7', content: 'The coffee in the breakroom is just brown water. We need to unionize.', groupId: 'group-1', authorId: 'user-2', createdAt: '2 days ago' },
+let mockPosts: Post[] = [
+    { id: 'post-1', content: 'I heard they are planning layoffs in Q3. My manager was in a "secret" meeting all day.', groupId: 'group-1', authorId: 'user-1', createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), likeCount: 15 },
+    { id: 'post-2', content: 'Someone in the library\'s 3rd floor was crying over a failed exam. If you\'re reading this, it gets better!', groupId: 'group-2', authorId: 'user-2', createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), likeCount: 128 },
+    { id: 'post-3', content: 'Saw director X and actress Y having a very heated argument at a cafe in Silverlake. Looked intense.', groupId: 'group-3', authorId: 'user-1', createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), likeCount: 256 },
+    { id: 'post-4', content: 'Did anyone else see the weird lights in the sky last night? Around 2 AM. Wasn\'t a plane.', groupId: 'group-5', authorId: 'user-2', createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), likeCount: 78 },
+    { id: 'post-5', content: 'The new feature for Project Chimera is a total rewrite. They are not telling the marketing team.', groupId: 'group-6', authorId: 'user-1', createdAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), likeCount: 512, expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString() },
+    { id: 'post-6', content: 'My neighbor in 3B gets a different food delivery every single night but I never see him. What\'s he eating?!', groupId: 'group-4', authorId: 'user-2', createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), likeCount: 5 },
+    { id: 'post-7', content: 'The coffee in the breakroom is just brown water. We need to unionize.', groupId: 'group-1', authorId: 'user-2', createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), likeCount: 42 },
 ];
+
 
 export function getGroupById(id: string): Group | undefined {
   return mockGroups.find(g => g.id === id);
 }
 
 export function getPostsByGroupId(groupId: string): Post[] {
-  return mockPosts.filter(p => p.groupId === groupId);
+    const now = new Date();
+    return mockPosts
+        .filter(p => p.groupId === groupId)
+        .filter(p => {
+            if (!p.expiresAt) return true;
+            return new Date(p.expiresAt) > now;
+        })
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+export function addPost(groupId: string, data: { content: string, expiresIn: string }) {
+    const now = new Date();
+    let expiresAt: Date | undefined = undefined;
+
+    switch (data.expiresIn) {
+        case '1h':
+            expiresAt = add(now, { hours: 1 });
+            break;
+        case '24h':
+            expiresAt = add(now, { days: 1 });
+            break;
+        case '7d':
+            expiresAt = add(now, { days: 7 });
+            break;
+    }
+
+    const newPost: Post = {
+        id: `post-${Date.now()}`,
+        content: data.content,
+        authorId: `user-${(Math.floor(Math.random() * 2)) + 1}`,
+        createdAt: now.toISOString(),
+        groupId: groupId,
+        likeCount: 0,
+        expiresAt: expiresAt?.toISOString(),
+    };
+    mockPosts.unshift(newPost);
+}
+
+export function likePost(postId: string) {
+    const post = mockPosts.find(p => p.id === postId);
+    if (post) {
+        post.likeCount = (post.likeCount || 0) + 1;
+    }
 }

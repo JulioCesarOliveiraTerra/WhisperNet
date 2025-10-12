@@ -55,7 +55,7 @@ export default function GroupPage({ params }: { params: { groupId: string } }) {
             </div>
           </CardHeader>
         </Card>
-        <CreatePostForm />
+        <CreatePostForm groupId={group.id}/>
         <PostList groupId={group.id} />
       </div>
     </div>
