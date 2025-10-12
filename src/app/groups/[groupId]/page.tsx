@@ -5,9 +5,9 @@ import { CreatePostForm } from "@/components/posts/create-post-form";
 import { PostList } from "@/components/posts/post-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getGroupById, getPostsByGroupId, addPost as addPostToData, likePost as likePostInData } from "@/lib/data";
+import { getGroupById, getPostsByGroupId, addPost as addPostToData, likePost as likePostInData, mockGroups } from "@/lib/data";
 import { Shield, Users } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -16,12 +16,29 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { useEffect, useState } from "react";
-import { Post } from "@/lib/types";
+import { useEffect, useState, useMemo } from "react";
+import { Post, Group } from "@/lib/types";
 
 export default function GroupPage({ params }: { params: { groupId: string } }) {
-  const group = getGroupById(params.groupId);
-  const [posts, setPosts] = useState<Post[]>(() => getPostsByGroupId(params.groupId));
+  const router = useRouter();
+  const group = useMemo(() => getGroupById(params.groupId), [params.groupId]);
+
+  const [posts, setPosts] = useState<Post[]>([]);
+
+  useEffect(() => {
+    if (group) {
+        setPosts(getPostsByGroupId(group.id));
+
+        const visitedGroups = JSON.parse(localStorage.getItem('visitedGroups') || '{}');
+        if (!visitedGroups[group.id]) {
+            const groupDetails = mockGroups.find(g => g.id === group.id);
+            if (groupDetails) {
+                visitedGroups[group.id] = {id: groupDetails.id, name: groupDetails.name, avatarUrl: groupDetails.avatarUrl };
+                localStorage.setItem('visitedGroups', JSON.stringify(visitedGroups));
+            }
+        }
+    }
+  }, [group]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -43,7 +60,7 @@ export default function GroupPage({ params }: { params: { groupId: string } }) {
   }, []);
 
   if (!group) {
-    notFound();
+    return notFound();
   }
 
   const handleAddPost = (data: { content: string; expiresIn: string; imageUrl?: string }) => {
