@@ -12,7 +12,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -57,6 +56,8 @@ export default function WelcomePage() {
       name: '',
     },
   });
+
+  const watchedName = form.watch('name');
 
   const handleSuggestIdentity = async () => {
     setIsSuggesting(true);
@@ -146,8 +147,8 @@ export default function WelcomePage() {
                               </FormControl>
                               <FormLabel className="font-normal">
                                 <Avatar className={`h-16 w-16 cursor-pointer ring-2 ring-transparent transition-all hover:ring-primary ${field.value === avatarSrc ? 'ring-primary' : ''}`}>
-                                  <AvatarImage src={avatarSrc} alt={`Avatar ${index + 1}`} />
-                                  <AvatarFallback>A{index+1}</AvatarFallback>
+                                  <AvatarImage src={avatarSrc} alt={watchedName || `Avatar ${index + 1}`} />
+                                  <AvatarFallback>{(watchedName || `A${index+1}`).charAt(0)}</AvatarFallback>
                                 </Avatar>
                               </FormLabel>
                             </FormItem>
