@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "group-1",
+      "description": "Abstract purple and blue shapes",
+      "imageUrl": "https://picsum.photos/seed/101/200/200",
+      "imageHint": "abstract purple"
+    },
+    {
+      "id": "group-2",
+      "description": "Neon city lights at night",
+      "imageUrl": "https://picsum.photos/seed/102/200/200",
+      "imageHint": "neon city"
+    },
+    {
+      "id": "group-3",
+      "description": "Dark forest with a hint of mist",
+      "imageUrl": "https://picsum.photos/seed/103/200/200",
+      "imageHint": "dark forest"
+    },
+    {
+      "id": "group-4",
+      "description": "A close-up of a masquerade mask",
+      "imageUrl": "https://picsum.photos/seed/104/200/200",
+      "imageHint": "masquerade mask"
+    },
+    {
+      "id": "group-5",
+      "description": "A person shrouded in a hoodie",
+      "imageUrl": "https://picsum.photos/seed/105/200/200",
+      "imageHint": "anonymous hoodie"
+    },
+    {
+      "id": "group-6",
+      "description": "Glitching digital screen effect",
+      "imageUrl": "https://picsum.photos/seed/106/200/200",
+      "imageHint": "digital glitch"
+    }
+  ]
 }
