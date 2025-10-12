@@ -2,7 +2,6 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import type { Post } from "@/lib/types";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { generateColor } from "@/lib/utils";
-import { ModeratePostButton } from "./moderate-post-button";
 import { getGroupById } from "@/lib/data";
 
 interface PostCardProps {
@@ -34,9 +33,6 @@ export function PostCard({ post }: PostCardProps) {
       </CardContent>
       <CardFooter className="bg-muted/50 px-4 py-2 flex items-center justify-between">
         <p className="text-xs text-muted-foreground">{post.createdAt}</p>
-        {isAdmin && group && (
-            <ModeratePostButton post={post} communityGuidelines={group.communityGuidelines} />
-        )}
       </CardFooter>
     </Card>
   );
