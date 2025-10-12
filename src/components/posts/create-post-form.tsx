@@ -16,8 +16,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Send, Timer } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { addPost } from "@/lib/data";
-import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   content: z.string().min(1, "Post cannot be empty.").max(1000, "Post cannot exceed 1000 characters."),
@@ -25,12 +23,11 @@ const formSchema = z.object({
 });
 
 interface CreatePostFormProps {
-    groupId: string;
+    onPostCreated: (data: z.infer<typeof formSchema>) => void;
 }
 
-export function CreatePostForm({ groupId }: CreatePostFormProps) {
+export function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
   const { toast } = useToast();
-  const router = useRouter();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -41,15 +38,12 @@ export function CreatePostForm({ groupId }: CreatePostFormProps) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    addPost(groupId, { content: values.content, expiresIn: values.expiresIn });
+    onPostCreated(values);
     form.reset();
     toast({
         title: "Posted Anonymously",
         description: "Your post has been added to the group.",
     });
-    // This is a temp solution to refresh the post list.
-    // In a real app, you would likely use a state management library.
-    router.refresh();
   }
 
   return (

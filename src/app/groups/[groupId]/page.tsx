@@ -1,9 +1,11 @@
+'use client';
+
 import { PageHeader } from "@/components/page-header";
 import { CreatePostForm } from "@/components/posts/create-post-form";
 import { PostList } from "@/components/posts/post-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getGroupById } from "@/lib/data";
+import { getGroupById, getPostsByGroupId, addPost as addPostToData, likePost as likePostInData } from "@/lib/data";
 import { Shield, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import {
@@ -14,13 +16,45 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { useEffect, useState } from "react";
+import { Post } from "@/lib/types";
 
 export default function GroupPage({ params }: { params: { groupId: string } }) {
   const group = getGroupById(params.groupId);
+  const [posts, setPosts] = useState<Post[]>(() => getPostsByGroupId(params.groupId));
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+        setPosts(currentPosts => {
+            const now = new Date();
+            const filteredPosts = currentPosts.filter(p => {
+                if (!p.expiresAt) return true;
+                const expiryDate = new Date(p.expiresAt);
+                return expiryDate > now;
+            });
+            if (filteredPosts.length < currentPosts.length) {
+                return filteredPosts;
+            }
+            return currentPosts;
+        });
+    }, 1000); 
+
+    return () => clearInterval(interval);
+  }, []);
 
   if (!group) {
     notFound();
   }
+
+  const handleAddPost = (data: { content: string; expiresIn: string }) => {
+    addPostToData(group.id, data);
+    setPosts(getPostsByGroupId(group.id));
+  };
+
+  const handleLikePost = (postId: string) => {
+    likePostInData(postId);
+    setPosts(getPostsByGroupId(group.id));
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -55,8 +89,8 @@ export default function GroupPage({ params }: { params: { groupId: string } }) {
             </div>
           </CardHeader>
         </Card>
-        <CreatePostForm groupId={group.id}/>
-        <PostList groupId={group.id} />
+        <CreatePostForm onPostCreated={handleAddPost} />
+        <PostList posts={posts} onLikePost={handleLikePost} />
       </div>
     </div>
   );
